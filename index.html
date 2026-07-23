@@ -1,0 +1,395 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transaction Dashboard</title>
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+}
+
+.navbar{
+    background:#1e3a8a;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+.container{
+    width:95%;
+    margin:auto;
+    padding:20px;
+}
+
+.cards{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.card{
+    flex:1;
+    min-width:220px;
+    padding:20px;
+    color:white;
+    border-radius:10px;
+}
+
+.food{
+    background:#ef4444;
+}
+
+.shopping{
+    background:#10b981;
+}
+
+.subscription{
+    background:#8b5cf6;
+}
+
+.finance{
+    background:#2563eb;
+}
+
+.report,
+.form-container,
+.transaction-table{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.form-container h2,
+.report h2,
+.transaction-table h2{
+    margin-bottom:15px;
+}
+
+input,
+select{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+    border:1px solid #ddd;
+    border-radius:5px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table th,
+table td{
+    border-bottom:1px solid #ddd;
+    padding:12px;
+    text-align:left;
+}
+
+table th{
+    background:#f5f5f5;
+}
+
+@media(max-width:768px){
+    .cards{
+        flex-direction:column;
+    }
+
+    table{
+        display:block;
+        overflow-x:auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+const initialTransactions = [
+{
+    id:1,
+    title:"Pizza Order",
+    category:"Food Delivery",
+    amount:450,
+    date:"2026-06-01"
+},
+{
+    id:2,
+    title:"Amazon Shopping",
+    category:"Shopping",
+    amount:2500,
+    date:"2026-06-03"
+},
+{
+    id:3,
+    title:"Netflix Subscription",
+    category:"Subscription",
+    amount:649,
+    date:"2026-06-05"
+},
+{
+    id:4,
+    title:"Salary Credit",
+    category:"Finance",
+    amount:50000,
+    date:"2026-06-06"
+}
+];
+
+function Navbar(){
+    return(
+        <div className="navbar">
+            <h1>Transaction Dashboard</h1>
+        </div>
+    );
+}
+
+function CategoryCards({transactions}){
+
+    const food = transactions
+        .filter(t=>t.category==="Food Delivery")
+        .reduce((a,b)=>a+b.amount,0);
+
+    const shopping = transactions
+        .filter(t=>t.category==="Shopping")
+        .reduce((a,b)=>a+b.amount,0);
+
+    const subscription = transactions
+        .filter(t=>t.category==="Subscription")
+        .reduce((a,b)=>a+b.amount,0);
+
+    const finance = transactions
+        .filter(t=>t.category==="Finance")
+        .reduce((a,b)=>a+b.amount,0);
+
+    return(
+        <div className="cards">
+
+            <div className="card food">
+                <h3>Food Delivery</h3>
+                <h2>₹{food}</h2>
+            </div>
+
+            <div className="card shopping">
+                <h3>Shopping</h3>
+                <h2>₹{shopping}</h2>
+            </div>
+
+            <div className="card subscription">
+                <h3>Subscriptions</h3>
+                <h2>₹{subscription}</h2>
+            </div>
+
+            <div className="card finance">
+                <h3>Finance</h3>
+                <h2>₹{finance}</h2>
+            </div>
+
+        </div>
+    );
+}
+
+function FinanceReport({transactions}){
+
+    const total = transactions.reduce(
+        (sum,item)=>sum+item.amount,0
+    );
+
+    const average = total / transactions.length;
+
+    return(
+        <div className="report">
+            <h2>Finance Report</h2>
+            <p><strong>Total Amount:</strong> ₹{total}</p>
+            <br/>
+            <p><strong>Average Transaction:</strong> ₹{average.toFixed(2)}</p>
+            <br/>
+            <p><strong>Total Transactions:</strong> {transactions.length}</p>
+        </div>
+    );
+}
+
+function AddTransaction({addTransaction}){
+
+    const [title,setTitle]=React.useState("");
+    const [category,setCategory]=React.useState("Food Delivery");
+    const [amount,setAmount]=React.useState("");
+
+    const handleSubmit=(e)=>{
+        e.preventDefault();
+
+        if(!title || !amount) return;
+
+        addTransaction({
+            id:Date.now(),
+            title,
+            category,
+            amount:Number(amount),
+            date:new Date().toISOString().slice(0,10)
+        });
+
+        setTitle("");
+        setAmount("");
+    };
+
+    return(
+        <div className="form-container">
+
+            <h2>Add Transaction</h2>
+
+            <form onSubmit={handleSubmit}>
+
+                <input
+                    type="text"
+                    placeholder="Transaction Title"
+                    value={title}
+                    onChange={(e)=>setTitle(e.target.value)}
+                />
+
+                <select
+                    value={category}
+                    onChange={(e)=>setCategory(e.target.value)}
+                >
+                    <option>Food Delivery</option>
+                    <option>Shopping</option>
+                    <option>Subscription</option>
+                    <option>Finance</option>
+                </select>
+
+                <input
+                    type="number"
+                    placeholder="Amount"
+                    value={amount}
+                    onChange={(e)=>setAmount(e.target.value)}
+                />
+
+                <button type="submit">
+                    Add Transaction
+                </button>
+
+            </form>
+
+        </div>
+    );
+}
+
+function TransactionList({transactions}){
+
+    return(
+        <div className="transaction-table">
+
+            <h2>Transaction List</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {transactions.map(transaction=>(
+                        <tr key={transaction.id}>
+                            <td>{transaction.title}</td>
+                            <td>{transaction.category}</td>
+                            <td>₹{transaction.amount}</td>
+                            <td>{transaction.date}</td>
+                        </tr>
+                    ))}
+                </tbody>
+
+            </table>
+
+        </div>
+    );
+}
+
+function App(){
+
+    const [transactions,setTransactions] =
+        React.useState(initialTransactions);
+
+    const addTransaction=(transaction)=>{
+        setTransactions([
+            transaction,
+            ...transactions
+        ]);
+    };
+
+    return(
+        <>
+            <Navbar/>
+
+            <div className="container">
+
+                <CategoryCards
+                    transactions={transactions}
+                />
+
+                <FinanceReport
+                    transactions={transactions}
+                />
+
+                <AddTransaction
+                    addTransaction={addTransaction}
+                />
+
+                <TransactionList
+                    transactions={transactions}
+                />
+
+            </div>
+        </>
+    );
+}
+
+const root =
+ReactDOM.createRoot(
+document.getElementById("root")
+);
+
+root.render(<App />);
+</script>
+
+</body>
+</html>
+```
